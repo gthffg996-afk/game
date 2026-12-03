@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>JAGOAN LOMPAT</title>
+<title>LOMPAT NUSANTARA</title>
 <style>
 html,body{margin:0;background:#0a0710;color:#d8c9a8;font-family:"Courier New",monospace}
 body{display:flex;flex-direction:column;align-items:center;padding:10px 0 20px}
@@ -813,8 +813,8 @@ function drawTitle(){
   person(ctx,196,GY,-1,bp,{look:'b1',idle:1,t:G.fr,wind:(G.fr%240)>200?'up':null},1.25);
   person(ctx,64,GY,1,PALP,{look:'jagoan',idle:1,t:G.fr});
   const bob=Math.round(Math.sin(G.fr*.05)*2);
-  tx('JAGOAN',VW/2+2,6+bob+2,5,'#120e1a','c');tx('LOMPAT',VW/2+2,36+bob+2,5,'#120e1a','c');
-  tx('JAGOAN',VW/2,6+bob,5,GRAD,'c',OUT);tx('LOMPAT',VW/2,36+bob,5,GRAD,'c',OUT);
+  tx('LOMPAT',VW/2+2,6+bob+2,6,'#120e1a','c');tx('NUSANTARA',VW/2+2,42+bob+2,4,'#120e1a','c');
+  tx('LOMPAT',VW/2,6+bob,6,GRAD,'c',OUT);tx('NUSANTARA',VW/2,42+bob,4,GRAD,'c',OUT);
   panel(36,68,184,12);tx('TUNGGU CELAH LAWAN, LALU PUKUL!',VW/2,71,1,'#fff','c');
   if((G.fr>>5)&1)tx('TEKAN ENTER / PUKUL',VW/2,126,1,'#ffd84a','c',OUT);
 }

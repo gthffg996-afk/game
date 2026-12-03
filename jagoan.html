@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JAGOAN JALANAN</title>
+<title>WNI FIGHTER</title>
 <style>
 html,body{margin:0;background:#0a0710;color:#d8c9a8;font-family:"Courier New",monospace}
 body{display:flex;flex-direction:column;align-items:center;padding:10px 0 20px}
@@ -243,14 +243,14 @@ const PO={
  idle:mkP(6,28,3,-24,-8,70,135,52,125),
  crouch:mkP(14,72,-4,-46,-12,70,135,52,125),
  jump:mkP(4,62,8,26,-42,90,150,70,140),
- punch:mkP(12,34,6,-30,-10,92,92,40,125),
- kick:mkP(-16,115,110,-4,-4,60,140,20,110),
+ punch:mkP(17,36,8,-34,-12,92,92,40,125),
+ kick:mkP(-20,118,112,-8,-6,60,140,20,110),
  cpunch:mkP(20,76,-2,-44,-12,92,92,45,130),
  sweep:mkP(12,88,88,-70,20,60,100,20,110),
  jpunch:mkP(6,60,12,30,-40,92,92,60,130),
  jkick:mkP(-8,95,70,20,-30,60,140,70,150),
  throw:mkP(10,34,4,-30,-10,90,90,88,88),
- upper:mkP(-6,40,5,-10,-30,175,178,80,140),
+ upper:mkP(-10,44,8,-14,-34,178,180,80,140),
  hit:mkP(-18,22,5,-20,-5,30,50,20,40),
  knock:mkP(-55,50,20,-10,-20,140,160,120,150),
  down:mkP(-88,84,80,76,84,110,100,130,120),
@@ -271,9 +271,9 @@ function poseOf(f){
   }
   if(st==='walk'){
     const p=f.wt,o=Object.assign({},PO.idle);
-    o.ft+=18*Math.sin(p);o.fs=o.ft-18*Math.max(0,Math.cos(p))-4;
-    o.bt-=18*Math.sin(p);o.bs=o.bt-18*Math.max(0,-Math.cos(p))-4;
-    o.l+=2*Math.sin(p*2);return o;
+    o.ft+=24*Math.sin(p);o.fs=o.ft-24*Math.max(0,Math.cos(p))-4;
+    o.bt-=24*Math.sin(p);o.bs=o.bt-24*Math.max(0,-Math.cos(p))-4;
+    o.l+=3+3*Math.sin(p*2);o.fu+=9*Math.sin(p);o.bu-=9*Math.sin(p);o.ff+=7*Math.sin(p);o.bf-=7*Math.sin(p);return o;
   }
   if(st==='crouch')return PO.crouch;
   if(st==='jump'){const o=Object.assign({},PO.jump);if(f.vy>0){o.ft=40;o.fs=10;o.bt=-10;o.bs=-10}return o}
@@ -282,24 +282,33 @@ function poseOf(f){
   if(st==='down'||st==='ko')return PO.down;
   if(st==='block')return f.crouchBlock?PO.blockc:PO.block;
   if(st==='getup')return lerpP(PO.crouch,PO.idle,clamp(f.t/14,0,1));
-  if(st==='win'){const o=Object.assign({},PO.win);o.fu+=4*Math.sin(at*.2);return o}
+  if(st==='win'){const o=Object.assign({},PO.win);o.fu+=14*Math.sin(at*.22);o.ff+=10*Math.sin(at*.22);o.bu-=14*Math.sin(at*.22);o.bf-=10*Math.sin(at*.22);o.l+=3*Math.sin(at*.11);return o}
   const o=Object.assign({},PO.idle);
-  o.l+=Math.sin(at*.1)*1.4;o.fu+=3*Math.sin(at*.15);o.bu+=3*Math.sin(at*.15+1);o.ft+=Math.sin(at*.1)*1.5;
+  o.l+=Math.sin(at*.1)*2;o.fu+=6*Math.sin(at*.15);o.bu+=6*Math.sin(at*.15+1);o.ff+=5*Math.sin(at*.15+.5);o.ft+=Math.sin(at*.1)*3;o.bt-=Math.sin(at*.1)*2.4;
   return o;
 }
 function chain(pts,ts,cols){
   for(let i=0;i<ts.length;i++)pl(ctx,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],ts[i]+2,OUT);
   for(let i=0;i<ts.length;i++)pl(ctx,pts[i][0],pts[i][1],pts[i+1][0],pts[i+1][1],ts[i],cols[i]);
 }
-function drawFighter(f,gy){
-  const P=poseOf(f),d=f.face,c=f.ch,R=Math.PI/180,sc=f.sc||1;
+function smoothPose(f){
+  const T=poseOf(f);
+  if(!f.cp){f.cp=Object.assign({},T);f.cps=f.st;return f.cp}
+  let k=.42;
+  if(f.st==='atk')k=.72;else if(f.st==='hit'||f.st==='knock'||f.st==='down'||f.st==='ko')k=.6;else if(f.st==='walk')k=.55;else if(f.st!==f.cps)k=.34;
+  f.cps=f.st;
+  for(const key in T)f.cp[key]+=(T[key]-f.cp[key])*k;
+  return f.cp;
+}
+function drawFighter(f,gy,ghost){
+  const P=f.__P||smoothPose(f),d=f.face,c=f.ch,R=Math.PI/180,sc=f.sc||1;
   if(sc!==1){ctx.save();ctx.translate(Math.round(f.x),gy);ctx.scale(sc,sc);ctx.translate(-Math.round(f.x),-gy)}
   const sg=(p,a,L)=>[p[0]+Math.sin(a*R)*L*d,p[1]+Math.cos(a*R)*L];
   const o0=[0,0],fk=sg(o0,P.ft,15),ff=sg(fk,P.fs,14),bk=sg(o0,P.bt,15),bf=sg(bk,P.bs,14);
   const hx=Math.round(f.x),flat=(f.st==='down'||f.st==='ko');
   const hy=Math.round(flat?f.y-5:f.y-Math.max(ff[1],bf[1]));
   const sw=Math.round(28*clamp(1-(gy-f.y)/80,.3,1));
-  ctx.fillStyle='rgba(0,0,0,.38)';ctx.fillRect(Math.round(f.x-sw/2),gy-1,sw,3);ctx.fillRect(Math.round(f.x-sw/2)+2,gy-2,sw-4,1);ctx.fillRect(Math.round(f.x-sw/2)+2,gy+2,sw-4,1);
+  if(!ghost){ctx.fillStyle='rgba(0,0,0,.38)';ctx.fillRect(Math.round(f.x-sw/2),gy-1,sw,3);ctx.fillRect(Math.round(f.x-sw/2)+2,gy-2,sw-4,1);ctx.fillRect(Math.round(f.x-sw/2)+2,gy+2,sw-4,1)}
   const hip=[hx,hy],at=(p)=>[p[0]+hx,p[1]+hy];
   const sh=[hx+Math.sin(P.l*R)*17*d,hy-Math.cos(P.l*R)*17];
   const head=[sh[0]+Math.sin(P.l*1.1*R)*9*d,sh[1]-Math.cos(P.l*1.1*R)*9];
@@ -327,6 +336,11 @@ function drawFighter(f,gy){
   const ex=hxr+d*3-(d<0?1:0);
   ctx.fillStyle='#fff';ctx.fillRect(ex,hyr,2,2);ctx.fillStyle='#101010';ctx.fillRect(ex+(d>0?1:0),hyr,1,2);ctx.fillRect(ex-1,hyr-1,4,1);
   chain([sh,fE,fH],[3,3],[sleeve,c.wrap]);fist(fH,c.wrap);
+  if(!ghost&&f.st==='atk'&&f.mv&&f.mv.box){
+    const m=f.mv,act=f.t>=m.st&&f.t<m.st+m.ac+2,foot=/kick|sweep|jkick/.test(m.pose),ex=foot?FF:fH;
+    if(act&&f.pe){ctx.globalAlpha=.8;pl(ctx,f.pe[0],f.pe[1],ex[0],ex[1],3,'#ffffffcc');pl(ctx,f.pe[0],f.pe[1],ex[0],ex[1],1,'#bfe4ff');if(f.pe2)pl(ctx,f.pe2[0],f.pe2[1],f.pe[0],f.pe[1],2,'#ffffff66');ctx.globalAlpha=1}
+    f.pe2=f.pe;f.pe=[ex[0],ex[1]];
+  }else if(!ghost){f.pe=null;f.pe2=null}
   if(sc!==1)ctx.restore();
 }
 
@@ -467,7 +481,7 @@ function updF(f,inp,o){
       }
       if(inp.u){f.st='jump';f.vy=-7.4;f.vx=dx*1.8;f.airAtk=false;f.t=0;break}
       if(inp.d){f.st='crouch';break}
-      if(dx){f.st='walk';const fw=dx*f.face>0;f.x+=dx*(fw?1.5:1.15)*(f.ch.spd||1);f.wt+=fw?.22:-.22}else f.st='idle';
+      if(dx){f.st='walk';const fw=dx*f.face>0;f.x+=dx*(fw?1.5:1.15)*(f.ch.spd||1);f.wt+=fw?.22:-.22;if(f.at%13===0)addFx(f.x-f.face*6*dx*f.face,GY,'dust')}else f.st='idle';
       break}
     case 'jump':
       f.vy+=GRAV;f.y+=f.vy;f.x+=f.vx;
@@ -864,7 +878,13 @@ function drawFight(){
   ctx.drawImage(STG[G.stage].img,0,0);drawStageDyn(G.stage);
   const A=F[0],B=F[1];
   const ord=(B.st==='atk'&&A.st!=='atk')?[A,B]:[B,A];
-  for(const f of ord)drawFighter(f,GY);
+  for(const f of ord){
+    const fast=f.st==='atk'&&f.mv&&(f.mv.dv||f.mv.spin||f.mv.hop||f.mv.heavy)&&f.t>=f.mv.st&&f.t<f.mv.st+f.mv.ac+4;
+    f.tr=f.tr||[];
+    if(fast){f.tr.push({x:f.x,y:f.y,face:f.face,P:Object.assign({},f.cp),st:f.st});if(f.tr.length>4)f.tr.shift()}else if(f.tr.length&&(G.fr&1))f.tr.shift();
+    f.tr.forEach((g,i)=>{if(i>=f.tr.length-1&&fast)return;const o=Object.assign({},f,{x:g.x,y:g.y,face:g.face,__P:g.P});ctx.globalAlpha=.1+.07*i;drawFighter(o,GY,true);ctx.globalAlpha=1});
+    drawFighter(f,GY);
+  }
   for(const p of G.projs)drawProj(p);
   drawFx();
   ctx.restore();
@@ -874,7 +894,7 @@ function drawTitle(){
   ctx.drawImage(STG[0].img,0,0);drawStageDyn(0);
   ctx.fillStyle='rgba(6,2,12,.5)';ctx.fillRect(0,0,W,H);
   drawFighter(demo[0],GY);drawFighter(demo[1],GY);
-  tx('JAGOAN',W/2,18,10,GRAD,'c',OUT);tx('JALANAN',W/2,72,8,GRAD,'c',OUT);
+  tx('WNI',W/2,10,10,GRAD,'c',OUT);tx('FIGHTER',W/2,64,7,GRAD,'c',OUT);
   const it=['ARCADE','VS CPU','2 PEMAIN'];
   for(let i=0;i<3;i++){const on=G.menu===i;tx((on?'> ':'  ')+it[i],W/2-36,116+i*15,2,on?((G.fr>>4)&1?'#ffe27a':'#fff'):'#9a8aa8','l',OUT)}
   tx('ENTER = PILIH   M = MUSIK',W/2,172,1,'#cdbfa8','c',OUT);
